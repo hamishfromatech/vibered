@@ -1,7 +1,7 @@
 "use client";
 import { createClient } from "@supabase/supabase-js";
 
-// FLAW 4: service-role key shipped to the browser bundle.
+// FIX VR-004: browser client uses the anon key only; RLS enforces access.
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const serviceRole = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!;
-export const browserDb = createClient(url, serviceRole);
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+export const browserDb = createClient(url, anonKey);
