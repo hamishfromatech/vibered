@@ -72,8 +72,18 @@ def scan_secrets_impl(path: str, include_history: bool = False) -> dict:
                         "kind": kind, "file": str(p.relative_to(root)), "line": i,
                         "match": _redact(m.group(0)), "source": "worktree",
                     })
-    if include_history and (root / ".git").exists():
-        for fname, line in _git_history_added_lines(root):
+    git_root = root
+    try:
+        git_root = Path(subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+                                       capture_output=True, text=True, check=True).stdout.strip())
+    except Exception:
+        git_root = None
+    if include_history and git_root is not None:
+        prefix = str(root.relative_to(git_root))
+        prefix = "" if prefix == "." else prefix + "/"
+        for fname, line in _git_history_added_lines(git_root):
+            if prefix and not fname.startswith(prefix.rstrip("/") + "/") and fname != prefix.rstrip("/"):
+                continue
             for kind, rx in SECRET_PATTERNS:
                 for m in rx.finditer(line):
                     findings.append({
@@ -176,6 +186,7 @@ POLICY_TRUE = re.compile(r"(using|with\s+check)\s*\(\s*true\s*\)", re.I)
 FIREBASE_OPEN = re.compile(r"allow\s+(read|write|read,\s*write)\s*:\s*if\s+(true|request\.auth\s*!=\s*null)\s*;", re.I)
 SERVICE_ROLE_CLIENT = re.compile(r"(SUPABASE_SERVICE_ROLE|service_role)", re.I)
 UNSAFE_SQL = [
+    ("sql_string_interpolation", re.compile(r"(SELECT|INSERT|UPDATE|DELETE)[^`]{0,200}\$\{", re.I)),
     ("queryraw_unsafe", re.compile(r"queryRawUnsafe|executeRawUnsafe")),
     ("template_interpolated_query", re.compile(r"(query|execute)\s*\(\s*`[^`]*\$\{")),
     ("knex_raw_interp", re.compile(r"knex\.raw\([^)]*\+")),
@@ -213,8 +224,8 @@ def scan_repo_impl(path: str) -> dict:
                 if FIREBASE_OPEN.search(line):
                     add("firebase_rules_open", i, line, "Critical")
         if suffix in (".ts", ".tsx", ".js", ".jsx", ".mjs"):
-            in_client = (("app/" in rel or "pages/" in rel or "components/" in rel)
-                         and "use client" in text) or "src/components" in rel
+            in_client = ('"use client"' in text[:300] or "'use client'" in text[:300]
+                         or "src/components" in rel)
             for i, line in enumerate(lines, 1):
                 if SERVICE_ROLE_CLIENT.search(line) and in_client:
                     add("service_role_in_client", i, line, "Critical")
@@ -232,7 +243,8 @@ def scan_repo_impl(path: str) -> dict:
                                  capture_output=True, text=True, timeout=30).stdout.splitlines()
         for f in tracked:
             base = os.path.basename(f)
-            if re.match(r"^\.env($|\.)", base) or base.endswith((".pem", ".p12", ".key")) or base == "id_rsa":
+            if (re.match(r"^\.env($|\.)", base) and base not in (".env.example", ".env.sample", ".env.template")) \
+                    or base.endswith((".pem", ".p12", ".key")) or base == "id_rsa":
                 findings.append({"rule": "sensitive_file_tracked", "file": f, "line": None,
                                  "excerpt": f, "severity": "High"})
     except Exception:
