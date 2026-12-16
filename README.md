@@ -77,4 +77,4 @@ MIT — see `LICENSE`.
 
 ---
 
-Want a human audit of your vibe-coded app? See [VibeRed audit](https://vibered.dev/audit) (the paid tier this open-source project feeds).
+Want a human audit of your vibe-coded app? Ask about the VibeRed audit — the paid tier this open-source project feeds (link published with the VibeRed site; ask the team).
