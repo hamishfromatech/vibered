@@ -1,0 +1,14 @@
+{
+  "name": "vibered-demo-victim",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "dev": "next dev", "build": "next build" },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@supabase/supabase-js": "2.45.4",
+    "stripe": "16.8.0",
+    "supabase-auth-helper-plus": "^1.0.4"
+  }
+}
