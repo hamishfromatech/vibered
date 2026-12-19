@@ -3,7 +3,7 @@ name = "vibered-mcp"
 version = "0.1.0"
 description = "VibeRed — open-source security toolkit MCP server for vibe-coded apps"
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "LicenseRef-MITNC-1.0" }
 requires-python = ">=3.10"
 dependencies = ["mcp>=1.2.0,<2", "httpx>=0.27"]
 

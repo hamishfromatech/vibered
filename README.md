@@ -67,13 +67,19 @@ Every skill and every MCP tool carries the same rule: **Only run against apps yo
 
 ## Safety & scope
 
-- MIT licensed. No telemetry. Everything runs locally.
+- MIT + No Claude licensed (MITNC-1.0). No telemetry. Everything runs locally.
 - VibeRed checks for **likely issues** — it is not a guarantee of security, and a clean report does not certify an app as safe.
 - Offensive tooling (`vibered-exploit`) exists to prove findings in code you are authorised to test. Do not use it against systems you do not own or lack written permission to test.
 
 ## License
 
-MIT — see `LICENSE`.
+Dual-licensed by The A-Tech Corporation PTY LTD:
+
+- **MIT + No Claude License (MITNC-1.0)** — free for individuals, solo founders, and businesses with less than USD $10M in total annual revenue. MIT-style permissive terms for everyone except **Anthropic, PBC** and its affiliates, who receive no license or rights of any kind — including no training, evaluation, or distillation. See [MITNC-1.0](https://github.com/the-shop/mitnc).
+- **The A-Tech Corporation License** required for organizations with USD $10M or more in annual revenue deploying VibeRed across departments and users. Contact [The A-Tech Corporation](https://theatechcorporation.com).
+
+See [LICENSE](LICENSE) for full terms.
+
 
 ---
 
